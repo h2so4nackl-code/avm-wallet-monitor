@@ -1,0 +1,183 @@
+[
+  {
+    "data": {
+      "blockchain": {
+        "avm_events": {
+          "edges": [
+            {
+              "node": {
+                "chain_order": "76b0b8af6006700000000000000000000000000000000000000000000000000000000000000000000449e3d00",
+                "event_name": "avm.account.init",
+                "fields": [
+                  {
+                    "name": "account",
+                    "type": "address",
+                    "value": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38:d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38"
+                  },
+                  {
+                    "name": "init_data_hash",
+                    "type": "data",
+                    "value": "af1349b9f5f9a1a6a0404dea36dcc9499bcb25c9adc112b7cc9a93cae41f3262"
+                  },
+                  {
+                    "name": "owner",
+                    "type": "data",
+                    "value": "2f8fe8210891d9b2ef794ee3f61701480560d2eb5d620cff16c7599e7ece5d1c"
+                  },
+                  {
+                    "name": "package",
+                    "type": "data",
+                    "value": "8f8fcd59cf165e8062f73c2b9d956775de5af5b3d6069f61a5868b5f23a47ff1"
+                  },
+                  {
+                    "name": "salt",
+                    "type": "data",
+                    "value": "01"
+                  },
+                  {
+                    "name": "selected_code",
+                    "type": "data",
+                    "value": "ea3ab3a7985a31f7306f81ee0075ad9d535aca08584d0304bd7ad5f879c8bca7"
+                  },
+                  {
+                    "name": "ui_name",
+                    "type": "data",
+                    "value": ""
+                  }
+                ],
+                "src_account": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "src_dapp_id": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "time": 1795918582,
+                "topics": [],
+                "tx_hash": "1a77dc5af334b70456e4bc609e0fa0bca90b0623d9358d3b87ba9243e42546b9"
+              }
+            },
+            {
+              "node": {
+                "chain_order": "76b0b8af6006700000000000000000000000000000000000000000000000000000000000000000000449e3d01",
+                "event_name": "wallet.setup",
+                "fields": [
+                  {
+                    "name": "custodian_count",
+                    "type": "u64",
+                    "value": "1"
+                  },
+                  {
+                    "name": "rent_floor",
+                    "type": "data",
+                    "value": "00b3bb09000000000000000000000000"
+                  },
+                  {
+                    "name": "req_confirms",
+                    "type": "u64",
+                    "value": "1"
+                  },
+                  {
+                    "name": "req_confirms_data",
+                    "type": "u64",
+                    "value": "1"
+                  }
+                ],
+                "src_account": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "src_dapp_id": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "time": 1795918582,
+                "topics": [],
+                "tx_hash": "1a77dc5af334b70456e4bc609e0fa0bca90b0623d9358d3b87ba9243e42546b9"
+              }
+            },
+            {
+              "node": {
+                "chain_order": "76b0b8af8006700000000000000000000000000000000000000000000000000000000000000000000449e4500",
+                "event_name": "wallet.transaction_sent",
+                "fields": [
+                  {
+                    "name": "callback",
+                    "type": "u64",
+                    "value": "1"
+                  },
+                  {
+                    "name": "destination",
+                    "type": "data",
+                    "value": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38"
+                  },
+                  {
+                    "name": "extra",
+                    "type": "data",
+                    "value": "0200000064000000000000000000000000000000"
+                  },
+                  {
+                    "name": "method_id",
+                    "type": "u64",
+                    "value": "6078889363790058313"
+                  },
+                  {
+                    "name": "transaction_id",
+                    "type": "u64",
+                    "value": "3418444288558628865"
+                  }
+                ],
+                "src_account": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "src_dapp_id": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "time": 1795918584,
+                "topics": [],
+                "tx_hash": "5ba0b3668145df0de01e785c415e0d754ed57e1d60ad226969f48908f270fdcb"
+              }
+            },
+            {
+              "node": {
+                "chain_order": "76b0b8af8006700000000000000000000000000000000000000000000000000000000000000000000449e4501",
+                "event_name": "wallet.funds_received",
+                "fields": [
+                  {
+                    "name": "extra",
+                    "type": "data",
+                    "value": "0200000064000000000000000000000000000000"
+                  },
+                  {
+                    "name": "sender",
+                    "type": "data",
+                    "value": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38"
+                  }
+                ],
+                "src_account": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "src_dapp_id": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "time": 1795918584,
+                "topics": [],
+                "tx_hash": "2a17f0d428ea010ca4041bf498616b68453db692e2f994948bead62fba6c37dc"
+              }
+            },
+            {
+              "node": {
+                "chain_order": "76b0b8af8006700000000000000000000000000000000000000000000000000000000000000000000449e4502",
+                "event_name": "wallet.callback",
+                "fields": [
+                  {
+                    "name": "extra",
+                    "type": "data",
+                    "value": ""
+                  },
+                  {
+                    "name": "status_code",
+                    "type": "u64",
+                    "value": "0"
+                  }
+                ],
+                "src_account": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "src_dapp_id": "d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38",
+                "time": 1795918584,
+                "topics": [
+                  "2a17f0d428ea010ca4041bf498616b68453db692e2f994948bead62fba6c37dc"
+                ],
+                "tx_hash": "f6a96a2a5add0ccde0c8ab4d980c09b122cca685a2076b71937094519239f9d2"
+              }
+            }
+          ],
+          "pageInfo": {
+            "endCursor": "76b0b8af8006700000000000000000000000000000000000000000000000000000000000000000000449e4502",
+            "hasNextPage": false
+          }
+        }
+      }
+    }
+  }
+]
