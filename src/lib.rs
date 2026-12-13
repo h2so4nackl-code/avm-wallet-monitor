@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 pub const READER: &str = "https://shellnet.ackinacki.org";
+pub mod checkpoint;
 pub const MAX_BYTES: u64 = 16 * 1024 * 1024;
 pub type Result<T> = std::result::Result<T, String>;
 pub fn hash(s: &str) -> Result<String> {

@@ -18,6 +18,16 @@ type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
 struct Cli {
     #[arg(long)]
     address: String,
+    /// Inspect the local checkpoint, without contacting Shellnet or taking the writer lock.
+    #[arg(long, conflicts_with_all = ["min_shell", "watchlist", "lookback_seconds", "watch",
+              "interval_seconds", "iterations", "snapshot", "events", "now", "export_dir"])]
+    inspect_checkpoint: bool,
+    /// Optional maximum saved observation age, in seconds.
+    #[arg(long, requires = "inspect_checkpoint")]
+    max_checkpoint_age: Option<u64>,
+    /// Explicit comparison clock in Unix seconds; defaults to the current system clock.
+    #[arg(long, requires = "max_checkpoint_age")]
+    reference_unix: Option<u64>,
     /// SHELL currency ID 2, in raw integer units.
     #[arg(long, default_value = "1000000")]
     min_shell: u128,
@@ -50,6 +60,9 @@ struct Cli {
     export_dir: Option<PathBuf>,
 }
 fn read(path: &Path) -> Result<Vec<u8>> {
+    if !path.metadata()?.is_file() {
+        return Err("input must be a regular file".into());
+    }
     let mut bytes = Vec::new();
     File::open(path)?
         .take(MAX_BYTES + 1)
@@ -172,6 +185,48 @@ fn save(path: &Path, state: &State) -> Result<()> {
 fn run() -> Result<u8> {
     let cli = Cli::parse();
     let requested = address(&cli.address)?;
+    if cli.inspect_checkpoint {
+        let state: State = serde_json::from_slice(&read(&cli.state)?)?;
+        let age_limit = if let Some(maximum) = cli.max_checkpoint_age {
+            let reference = match cli.reference_unix {
+                Some(at) => at,
+                None => SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs(),
+            };
+            Some((reference, maximum))
+        } else {
+            None
+        };
+        let report = avm_wallet_monitor::checkpoint::inspect(&state, &requested, age_limit)?;
+        if cli.json {
+            serde_json::to_writer_pretty(std::io::stdout(), &report)?;
+            println!();
+        } else {
+            println!("AVM Wallet Monitor (saved checkpoint)\nAddress  {requested}");
+            println!(
+                "Observed {} ({})",
+                report["observed_at"], report["recorded_source_mode"]
+            );
+            println!(
+                "Recorded SHELL raw: {}\nRecorded alerts: {}",
+                report["recorded_shell_raw"].as_str().unwrap(),
+                report["recorded_alert_count"]
+            );
+            if report["age_check"].is_object() {
+                println!(
+                    "Observation age: {} seconds; stale: {}",
+                    report["age_check"]["observed_age_seconds"], report["age_check"]["stale"]
+                );
+            }
+            println!("Recorded evidence only. No current network reading.");
+        }
+        return Ok(
+            if report["recorded_alert_count"] != 0 || report["age_check"]["stale"] == true {
+                2
+            } else {
+                0
+            },
+        );
+    }
     let offline = cli.snapshot.is_some();
     if offline != (cli.events.is_some() && cli.now.is_some())
         || (!offline && (cli.events.is_some() || cli.now.is_some()))

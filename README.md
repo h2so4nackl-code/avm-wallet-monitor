@@ -1,6 +1,6 @@
 # AVM Wallet Monitor
 
-Read-only Rust CLI for AVM SDK 0.6.7 Shellnet. It observes exact currency balances and `wallet.callback` events, reports net balance changes, and alerts when SHELL is below a threshold or an expected callback has not been observed before a timeout. Version 0.1.0 targets Linux and WSL.
+Read-only Rust CLI for AVM SDK 0.6.7 Shellnet. It observes exact currency balances and `wallet.callback` events, reports net balance changes, and alerts when SHELL is below a threshold or an expected callback has not been observed before a timeout. Version 1.21.0 targets Linux and WSL.
 
 ## Features
 
@@ -79,6 +79,31 @@ Replay the included public account snapshot and callback fixture without network
 The three offline flags must be supplied together and cannot be used with watch mode. Event fixtures are an array of raw GraphQL responses with `hasNextPage` and `endCursor`. `examples/event-pages.json` is a normalized single-page fixture containing the public callback from `evidence/callback-discovery.json`; the original discovery used a descending last-event query and has different pagination metadata. `evidence/live/event-pages.json` contains the unmodified ascending responses used by the live monitor.
 
 Checkpoint writes use a same-directory temporary file, file synchronization and atomic rename on Linux. An exclusive `.lock` file prevents two monitors from using the same checkpoint. Normal completion and ordinary errors remove the lock. A forced termination can leave `.lock` or `.tmp` files. After verifying no process still uses the checkpoint, remove those stale files before restarting. The checkpoint directory must already exist. Checkpoints are local trusted data; the monitor does not authenticate edits to them. The latest persisted report allows recovery if terminal output fails after a successful checkpoint write. This is not exactly-once delivery to an external consumer.
+
+## Inspect a checkpoint without polling
+
+```sh
+./target/release/avm-wallet-monitor \
+  --address d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38:d36efd5f50ca2c331152d85757c15e7c6dd6babcbaa8692862eece30752e2e38 \
+  --state replay-state.json --inspect-checkpoint \
+  --max-checkpoint-age 60 --reference-unix 1795919050 --json
+```
+
+This shows the last recorded source mode, exact SHELL balance, callback
+status counts and recorded alert kinds. It checks consistency against the
+saved full address, balances, times and retained callback records. It
+does not overwrite the checkpoint or acquire the writer lock. Omit
+`--max-checkpoint-age` to skip age checking. With that option, omit
+`--reference-unix` to use the current local system clock; an observation is
+stale when its age exceeds the threshold.
+
+Exit 0 means the saved checkpoint passed these consistency checks, shows
+no recorded alerts and did not exceed any requested age limit. Exit 2
+means it records alerts or exceeded that age limit. Exit 1 indicates an
+unreadable, incompatible or inconsistent checkpoint. The tool does not
+rerun alert logic or authenticate saved bytes. Even a recent, consistent
+checkpoint is not a current wallet reading or proof that an expected
+callback did or did not happen.
 
 ## Interpretation and limits
 

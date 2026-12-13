@@ -77,7 +77,7 @@ dependencies = [
 
 [[package]]
 name = "avm-wallet-monitor"
-version = "0.1.0"
+version = "1.21.0"
 dependencies = [
  "avm-shellnet-explorer",
  "clap",
