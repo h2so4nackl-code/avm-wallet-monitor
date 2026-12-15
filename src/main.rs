@@ -22,6 +22,9 @@ struct Cli {
     #[arg(long, conflicts_with_all = ["min_shell", "watchlist", "lookback_seconds", "watch",
               "interval_seconds", "iterations", "snapshot", "events", "now", "export_dir"])]
     inspect_checkpoint: bool,
+    /// Compare a previous checkpoint for the same wallet without a network read or writes.
+    #[arg(long, requires = "inspect_checkpoint")]
+    previous_checkpoint: Option<PathBuf>,
     /// Optional maximum saved observation age, in seconds.
     #[arg(long, requires = "inspect_checkpoint")]
     max_checkpoint_age: Option<u64>,
@@ -197,6 +200,20 @@ fn run() -> Result<u8> {
             None
         };
         let report = avm_wallet_monitor::checkpoint::inspect(&state, &requested, age_limit)?;
+        let comparison = cli
+            .previous_checkpoint
+            .as_ref()
+            .map(|path| -> Result<Value> {
+                let previous: State = serde_json::from_slice(&read(path)?)?;
+                Ok(avm_wallet_monitor::checkpoint::compare(
+                    &previous, &state, &requested,
+                )?)
+            })
+            .transpose()?;
+        let mut report = report;
+        if let Some(comparison) = comparison {
+            report["checkpoint_comparison"] = comparison;
+        }
         if cli.json {
             serde_json::to_writer_pretty(std::io::stdout(), &report)?;
             println!();
@@ -215,6 +232,17 @@ fn run() -> Result<u8> {
                 println!(
                     "Observation age: {} seconds; stale: {}",
                     report["age_check"]["observed_age_seconds"], report["age_check"]["stale"]
+                );
+            }
+            if let Some(delta) = report.get("checkpoint_comparison") {
+                println!("Previous observation: {}", delta["previous_observed_at"]);
+                println!(
+                    "Currencies changed: {}",
+                    delta["balance_changes"].as_array().unwrap().len()
+                );
+                println!(
+                    "Tracked statuses changed: {}",
+                    delta["tracked_status_changes"].as_array().unwrap().len()
                 );
             }
             println!("Recorded evidence only. No current network reading.");

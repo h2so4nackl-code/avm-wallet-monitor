@@ -1,6 +1,6 @@
 # AVM Wallet Monitor
 
-Read-only Rust CLI for AVM SDK 0.6.7 Shellnet. It observes exact currency balances and `wallet.callback` events, reports net balance changes, and alerts when SHELL is below a threshold or an expected callback has not been observed before a timeout. Version 1.21.0 targets Linux and WSL.
+Read-only Rust CLI for AVM SDK 0.6.7 Shellnet. It observes exact currency balances and `wallet.callback` events, reports net balance changes, and alerts when SHELL is below a threshold or an expected callback has not been observed before a timeout. Version 3.0.0 targets Linux and WSL.
 
 ## Features
 
@@ -125,3 +125,14 @@ The live read in `evidence/live/` observed five contract events, a SHELL balance
 - [Owner wallet callback contract](https://github.com/gosh-sh/avm-sdk/blob/6adc85f1ff3764e5735e14426f5ffd2b21a8deb2/examples/wallet/src/lib.rs)
 - [Canonical currency entry layout](https://github.com/gosh-sh/avm-sdk/blob/6adc85f1ff3764e5735e14426f5ffd2b21a8deb2/crates/avm-contract-sdk/src/input.rs)
 - [Network status qualifications](https://github.com/gosh-sh/avm-sdk/blob/6adc85f1ff3764e5735e14426f5ffd2b21a8deb2/docs/statuses-and-errors.md)
+
+### Compare two saved checkpoints offline
+
+Pass `--previous-checkpoint earlier.json` with `--inspect-checkpoint --state later.json --address FULL_ADDRESS --json`.
+Both files must be internally consistent, refer to the same full DApp/account
+and reader mode, and be strictly ordered by observation time. JSON includes
+exact per-currency raw deltas, changed tracked callback statuses, and the alert
+counts from both observations. Missing currencies and untracked callbacks stay
+distinct from explicit zero and observed callback absence. Neither file is
+modified; no network calls, transaction attribution or finality checks occur.
+The latest saved checkpoint still controls the normal inspection exit code.

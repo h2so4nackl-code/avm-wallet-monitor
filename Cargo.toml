@@ -1,6 +1,6 @@
 [package]
 name = "avm-wallet-monitor"
-version = "1.21.0"
+version = "3.0.0"
 edition = "2024"
 
 [dependencies]

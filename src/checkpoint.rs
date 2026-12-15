@@ -170,3 +170,77 @@ pub fn inspect(state: &State, requested: &str, age_limit: Option<(u64, u64)>) ->
         "scope":"read_only_checkpoint_consistency_no_network_no_recomputed_alerts_no_provenance_or_finality"
     }))
 }
+
+/// Compare internally consistent snapshots, not the current network or a transaction history.
+pub fn compare(before: &State, after: &State, requested: &str) -> Result<Value> {
+    let a = inspect(before, requested, None)?;
+    let b = inspect(after, requested, None)?;
+    let a_time = a["observed_at"].as_u64().unwrap();
+    let b_time = b["observed_at"].as_u64().unwrap();
+    ensure(
+        a_time < b_time,
+        "previous checkpoint must be strictly older",
+    )?;
+    ensure(
+        a["recorded_source_mode"] == b["recorded_source_mode"],
+        "checkpoint source modes differ",
+    )?;
+    let ids: BTreeSet<_> = before
+        .balances
+        .keys()
+        .chain(after.balances.keys())
+        .collect();
+    let balances: Vec<_> = ids
+        .iter()
+        .filter_map(|&id| {
+            let old = before.balances.get(id);
+            let new = after.balances.get(id);
+            if old == new {
+                return None;
+            }
+            let old_amount: u128 = old.map(|s| s.parse().unwrap()).unwrap_or_default();
+            let new_amount: u128 = new.map(|s| s.parse().unwrap()).unwrap_or_default();
+            // Keep currency absence distinct from an explicitly recorded zero.
+            let delta = if new.is_none() || old.is_none() {
+                None
+            } else if new_amount < old_amount {
+                Some(format!("-{}", old_amount - new_amount))
+            } else {
+                Some((new_amount - old_amount).to_string())
+            };
+            Some(json!({"currency_id":id,"before_raw":old,"after_raw":new,"delta_raw":delta}))
+        })
+        .collect();
+    fn tracked(state: &State) -> BTreeMap<&str, &str> {
+        state.last_report.as_ref().unwrap()["tracked_callbacks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|row| {
+                (
+                    row["cause_msg_hash"].as_str().unwrap(),
+                    row["status"].as_str().unwrap(),
+                )
+            })
+            .collect()
+    }
+    let old = tracked(before);
+    let new = tracked(after);
+    let causes: BTreeSet<_> = old.keys().chain(new.keys()).collect();
+    let callbacks: Vec<_> = causes
+        .iter()
+        .filter_map(|&cause| {
+            let a = old.get(cause);
+            let b = new.get(cause);
+            (a != b).then(|| json!({"cause_msg_hash":cause,"before":a,"after":b}))
+        })
+        .collect();
+    Ok(json!({
+        "format":"avm-wallet-monitor/checkpoint-comparison-v1",
+        "previous_observed_at":a_time, "current_observed_at":b_time,
+        "elapsed_seconds":b_time-a_time,
+        "balance_changes":balances, "tracked_status_changes":callbacks,
+        "previous_alert_kinds":a["recorded_alert_kinds"], "current_alert_kinds":b["recorded_alert_kinds"],
+        "scope":"read_only_recorded_observations_no_network_no_causal_or_finality_proof"
+    }))
+}
