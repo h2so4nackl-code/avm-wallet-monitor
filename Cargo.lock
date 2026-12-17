@@ -77,11 +77,12 @@ dependencies = [
 
 [[package]]
 name = "avm-wallet-monitor"
-version = "3.0.0"
+version = "5.0.0"
 dependencies = [
  "avm-shellnet-explorer",
  "clap",
  "hex",
+ "libc",
  "serde",
  "serde_json",
 ]
